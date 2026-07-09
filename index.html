@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Geometri</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #1f4f7a;
+    }
+
+    .info {
+      background: #eaf3ff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .question {
+      margin-bottom: 22px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    .question p {
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    button {
+      background: #1f4f7a;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button:hover {
+      background: #163a5c;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      background: #eef9f0;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .score {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1f4f7a;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Pretest/Posttest Geometri</h1>
+
+    <div class="info">
+      <p><b>Petunjuk:</b> Pilih satu jawaban yang paling tepat. Setiap jawaban benar bernilai 5 poin.</p>
+    </div>
+
+    <label>Nama Lengkap</label>
+    <input type="text" id="nama" placeholder="Masukkan nama">
+
+    <label>Asal Sekolah/Instansi</label>
+    <input type="text" id="instansi" placeholder="Masukkan asal sekolah">
+
+    <label>Status Tes</label>
+    <select id="status">
+      <option>Pretest</option>
+      <option>Posttest</option>
+    </select>
+
+    <form id="quizForm"></form>
+
+    <button type="button" onclick="submitQuiz()">Kirim Jawaban</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Pembelajaran mendalam paling tepat dimaknai sebagai pembelajaran yang ...",
+        options: [
+          "membantu murid memahami konsep secara utuh, bermakna, dan dapat diterapkan",
+          "membantu murid memahami banyak materi melalui penjelasan guru yang runtut",
+          "membantu murid mengingat konsep penting sebelum masuk ke latihan soal",
+          "membantu murid menyelesaikan tugas sesuai langkah yang telah dicontohkan",
+          "membantu murid memperoleh pengalaman belajar melalui aktivitas yang menyenangkan"
+        ],
+        answer: 0
+      },
+      {
+        text: "Ciri utama surface learning adalah ...",
+        options: [
+          "murid memahami hubungan antarkonsep secara mendalam",
+          "murid menguasai materi secara luas, tetapi cenderung dangkal",
+          "murid menggunakan konsep untuk memecahkan masalah nyata",
+          "murid merefleksikan proses belajar dan dampak tindakannya",
+          "murid membangun pengetahuan dari berbagai sumber dan konteks"
+        ],
+        answer: 1
+      },
+      {
+        text: "Tiga prinsip utama pembelajaran mendalam adalah ...",
+        options: [
+          "aktif, kontekstual, dan kolaboratif",
+          "berkesadaran, bermakna, dan menggembirakan",
+          "memahami, menerapkan, dan mengevaluasi",
+          "kritis, kreatif, dan komunikatif",
+          "kontekstual, reflektif, dan produktif"
+        ],
+        answer: 1
+      },
+      {
+        text: "Prinsip berkesadaran tampak ketika murid ...",
+        options: [
+          "memahami tujuan belajar dan menyadari strategi yang digunakan",
+          "memahami materi karena dikaitkan dengan kehidupan sehari-hari",
+          "merasa aman dan senang saat berdiskusi dengan kelompoknya",
+          "menghasilkan produk belajar sesuai arahan yang diberikan guru",
+          "menyampaikan hasil belajar dalam bentuk laporan atau presentasi"
+        ],
+        answer: 0
+      },
+      {
+        text: "Pembelajaran multidisiplin berarti ...",
+        options: [
+          "satu mata pelajaran menjadi dasar utama untuk menyelesaikan semua masalah",
+          "beberapa mata pelajaran membahas tema yang sama dengan kontribusi masing-masing",
+          "beberapa mata pelajaran digabungkan menjadi satu bidang ilmu baru",
+          "guru dari beberapa mata pelajaran mengajar bersama dalam satu waktu",
+          "murid memilih mata pelajaran yang paling sesuai dengan minatnya"
+        ],
+        answer: 1
+      }
+    ];
+
+    const quizForm = document.getElementById("quizForm");
+
+    questions.forEach((q, index) => {
+      let html = `
+        <div class="question">
+          <p>${index + 1}. ${q.text}</p>
+      `;
+
+      q.options.forEach((opt, i) => {
+        const huruf = String.fromCharCode(65 + i);
+        html += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}">
+            ${huruf}. ${opt}
+          </label>
+        `;
+      });
+
+      html += `</div>`;
+      quizForm.innerHTML += html;
+    });
+
+    function submitQuiz() {
+      const nama = document.getElementById("nama").value;
+      const instansi = document.getElementById("instansi").value;
+      const status = document.getElementById("status").value;
+
+      if (nama === "" || instansi === "") {
+        alert("Nama dan asal sekolah/instansi harus diisi.");
+        return;
+      }
+
+      let score = 0;
+      let benar = 0;
+
+      questions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score += 5;
+          benar++;
+        }
+      });
+
+      const result = document.getElementById("result");
+      result.style.display = "block";
+      result.innerHTML = `
+        <h2>Hasil ${status}</h2>
+        <p><b>Nama:</b> ${nama}</p>
+        <p><b>Instansi:</b> ${instansi}</p>
+        <p><b>Jawaban Benar:</b> ${benar} dari ${questions.length}</p>
+        <p class="score">Skor: ${score}</p>
+      `;
+
+      result.scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
